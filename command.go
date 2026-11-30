@@ -412,7 +412,7 @@ func (r ParseResult) RunFatalWithContext(ctx context.Context) {
 	err := r.RunWithContext(ctx)
 	if err != nil {
 		if err != ErrHelp && r.Command != nil && r.Command.cli.ErrWriter != nil {
-			fmt.Fprintf(r.Command.cli.ErrWriter, "error: %s\n", err)
+			_, _ = fmt.Fprintf(r.Command.cli.ErrWriter, "error: %s\n", err)
 		}
 		if ec, ok := err.(ExitCoder); ok {
 			os.Exit(ec.ExitCode())

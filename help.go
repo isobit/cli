@@ -107,7 +107,7 @@ func (cmd *Command) WriteHelp(w io.Writer) {
 	if err != nil {
 		panic(fmt.Sprintf("cli: error executing help template: %s", err))
 	}
-	tw.Flush()
+	_ = tw.Flush()
 }
 
 type escapedTabWriter struct {

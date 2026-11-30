@@ -34,7 +34,7 @@ func (cli *CLI) getFieldsFromConfig(config interface{}) ([]field, *argsField, er
 	if !configVal.IsValid() {
 		return nil, nil, fmt.Errorf("invalid config value")
 	}
-	if configVal.Kind() != reflect.Ptr {
+	if configVal.Kind() != reflect.Pointer {
 		return nil, nil, fmt.Errorf("config must be a struct pointer (got %s)", configVal.Type())
 	}
 
@@ -261,7 +261,7 @@ func (cli *CLI) getFieldValue(name string, meta fieldValueMeta) (*fieldValue, er
 	// we've obtained a setter, we'll wrap it with pointerSetter so that the
 	// actual pointer isn't set unless a flag is passed.
 	isNilPointerSetter := false
-	if val.Kind() == reflect.Ptr && val.IsZero() {
+	if val.Kind() == reflect.Pointer && val.IsZero() {
 		val = reflect.New(val.Type().Elem())
 		isNilPointerSetter = true
 	}
@@ -280,7 +280,7 @@ func (cli *CLI) getFieldValue(name string, meta fieldValueMeta) (*fieldValue, er
 		}
 		shouldAppendSlice = true
 		valTypeElem := val.Type().Elem()
-		if valTypeElem.Kind() == reflect.Ptr {
+		if valTypeElem.Kind() == reflect.Pointer {
 			repeatableElemsArePointers = true
 			val = reflect.New(valTypeElem.Elem())
 		} else {
