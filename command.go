@@ -228,6 +228,15 @@ func (cmd *Command) ParseArgs(args []string) ParseResult {
 		return r.err(UsageErrorf("failed to parse environment variables: %w", err))
 	}
 
+	// Paths can themselves come from a flag or an environment variable.
+	for _, f := range cmd.fields {
+		if f.configPath != nil && *f.configPath != "" {
+			if err := cmd.importConfig(*f.configPath); err != nil {
+				return r.err(UsageError(err))
+			}
+		}
+	}
+
 	// Return an error if any required fields were not set at least once.
 	if err := cmd.checkRequired(); err != nil {
 		return r.err(UsageError(err))

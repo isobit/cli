@@ -18,7 +18,8 @@ type field struct {
 	HasArg      bool
 	Hidden      bool
 
-	value *fieldValue
+	configPath *string
+	value      *fieldValue
 }
 
 func (f field) Default() string {
@@ -110,7 +111,17 @@ func (cli *CLI) getField(meta fieldValueMeta) (field, error) {
 		return field{}, fmt.Errorf("not supported: %w", err)
 	}
 
+	var configPath *string
+	if meta.tags.importConfig {
+		var ok bool
+		configPath, ok = meta.value.Addr().Interface().(*string)
+		if !ok {
+			return field{}, fmt.Errorf("import_config requires a string field")
+		}
+	}
+
 	return field{
+		configPath:  configPath,
 		Name:        name,
 		ShortName:   meta.tags.short,
 		Help:        meta.tags.help,
@@ -168,6 +179,7 @@ type fieldTags struct {
 	short         string
 	placeholder   string
 	env           string
+	importConfig  bool
 	help          string
 	defaultString string
 	hideDefault   bool
@@ -214,6 +226,10 @@ func parseFieldTags(tag reflect.StructTag) (fieldTags, error) {
 		t.env = env
 	}
 
+	if _, ok := pop("import_config"); ok {
+		t.importConfig = true
+	}
+
 	if help, ok := pop("help"); ok {
 		t.help = help
 	}
@@ -237,6 +253,9 @@ func parseFieldTags(tag reflect.StructTag) (fieldTags, error) {
 	}
 
 	if _, ok := pop("args"); ok {
+		if t.importConfig {
+			return t, fmt.Errorf("args cannot be combined with import_config")
+		}
 		t.args = true
 	}
 

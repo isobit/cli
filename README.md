@@ -79,6 +79,7 @@ struct Example {
 | `name`        | Yes   | Explicit flag name (by default names are derived from the struct field name)                         |
 | `short`       | Yes   | Single character short name alias                                                                    |
 | `env`         | Yes   | Environment variable to use as a default value                                                       |
+| `import_config` | No  | Read a dotenv file from this string field to supply missing environment values                    |
 | `default`     | Yes   | Custom default string in help text (does not affect actual default value)                            |
 | `nodefault`   | No    | Don't show default value in help text                                                                |
 | `hidden`      | No    | Don't show field in help text                                                                        |
@@ -91,6 +92,21 @@ Tags are parsed according to this ABNF:
 	tag = key [ "=" value ]
 	key = *<anything except "=">
 	value = *<anything except ","> / "'" *<anything except "'"> "'"
+
+### Importing a dotenv file
+
+```go
+type App struct {
+    Config string `cli:"import_config,env=APP_CONFIG"`
+    Port   int    `cli:"env=PORT,required"`
+}
+```
+
+With `PORT=8080` in `app.env`, `--config app.env` supplies the required port.
+Explicit flags take priority, followed by the environment, the file, and the
+values already in the struct. Only fields tagged with `env` on the same command
+are populated. File values cannot select another file. An empty path skips
+loading, and parsing never changes the process environment.
 
 ## Field Types and Value Parsing
 
